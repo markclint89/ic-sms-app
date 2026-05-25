@@ -32,6 +32,7 @@ class GatewayService : Service() {
 
     private var socket: Socket? = null
     private val isConnected = AtomicBoolean(false)
+    private val reconnectHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -48,11 +49,16 @@ class GatewayService : Service() {
     override fun onDestroy() {
         super.onDestroy()
         instance = null
+        reconnectHandler.removeCallbacksAndMessages(null)
         socket?.disconnect()
         socket = null
     }
 
     private fun connect() {
+        socket?.off()
+        socket?.disconnect()
+        socket = null
+
         val token = getToken() ?: run {
             Log.w(TAG, "No token stored — waiting for setup")
             stopSelf()
@@ -65,9 +71,7 @@ class GatewayService : Service() {
                 .setTransports(arrayOf("websocket"))
                 .build()
 
-            socket = IO.socket(SERVER_URL, opts).also { s ->
-                s.of("/gateway")
-
+            socket = IO.socket("$SERVER_URL/gateway", opts).also { s ->
                 s.on(Socket.EVENT_CONNECT) {
                     Log.i(TAG, "Socket connected — authenticating")
                     s.emit("authenticate", JSONObject().put("token", token))
@@ -99,12 +103,14 @@ class GatewayService : Service() {
                     Log.w(TAG, "Socket disconnected — reconnecting in 5s")
                     isConnected.set(false)
                     updateNotification(getString(R.string.notif_text_connecting))
-                    android.os.Handler(mainLooper).postDelayed({ connect() }, 5000)
+                    reconnectHandler.removeCallbacksAndMessages(null)
+                    reconnectHandler.postDelayed({ connect() }, 5000)
                 }
 
                 s.on(Socket.EVENT_CONNECT_ERROR) { args ->
                     Log.e(TAG, "Connect error: ${args.getOrNull(0)}")
-                    android.os.Handler(mainLooper).postDelayed({ connect() }, 10000)
+                    reconnectHandler.removeCallbacksAndMessages(null)
+                    reconnectHandler.postDelayed({ connect() }, 10000)
                 }
 
                 s.connect()
