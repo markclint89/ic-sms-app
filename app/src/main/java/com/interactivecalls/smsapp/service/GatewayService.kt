@@ -12,6 +12,7 @@ import io.socket.client.IO
 import io.socket.client.Socket
 import org.json.JSONObject
 import java.util.concurrent.atomic.AtomicBoolean
+import com.interactivecalls.smsapp.R
 
 class GatewayService : Service() {
 
@@ -192,5 +193,4 @@ class GatewayService : Service() {
         nm.notify(NOTIF_ID, buildNotification(text))
     }
 
-    private val R get() = com.interactivecalls.smsapp.R
 }
