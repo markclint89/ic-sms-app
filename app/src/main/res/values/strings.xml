@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">IC SMS Gateway</string>
+    <string name="status_connected">Connected ✓</string>
+    <string name="status_connecting">Connecting…</string>
+    <string name="status_disconnected">Disconnected</string>
+    <string name="notif_channel_name">Gateway Service</string>
+    <string name="notif_text_connected">IC SMS Gateway — Connected</string>
+    <string name="notif_text_connecting">IC SMS Gateway — Connecting…</string>
+</resources>
